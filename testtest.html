@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCanteen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'sans-serif'] },
+          colors: {
+            mwblue: {
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f2354',
+            },
+            mwgold: {
+              50: '#fefce8',
+              100: '#fef9c3',
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen transition-colors duration-300 bg-gradient-to-br from-mwblue-200 via-mwblue-100 to-mwgold-200 dark:from-[#0a1633] dark:via-[#10224f] dark:to-[#172554] text-slate-900 dark:text-slate-100">
+
+  <!-- ปุ่มสลับโหมด 🌙 / ☀️ มุมขวาบนสำหรับหน้าล็อกอิน -->
+  <div id="login-theme-btn" class="fixed top-4 right-4 z-40">
+    <button onclick="toggleTheme()" title="สลับโหมดกลางวัน/กลางคืน" class="w-11 h-11 rounded-full text-xl flex items-center justify-center shadow-lg bg-mwblue-700 dark:bg-mwgold-400 text-mwgold-300 dark:text-mwblue-900 border-2 border-mwgold-400 dark:border-mwblue-700 hover:scale-105 transition">
+      <span class="theme-icon">🌙</span>
+    </button>
+  </div>
+
+  <!-- แถบนำทางด้านบน (แสดงหลังล็อกอิน) -->
+  <header id="top-nav" class="hidden sticky top-0 z-30 bg-mwblue-700 dark:bg-mwblue-900 border-b-4 border-mwgold-400 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="navigateTo('hub')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-mwgold-400 text-mwblue-900 font-bold flex items-center justify-center shadow">
+          SC
+        </div>
+        <div class="font-bold text-xl leading-tight group-hover:text-mwgold-300 transition">SmartCanteen</div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="navigateTo('hub')" class="px-3 py-1.5 rounded-xl text-sm font-medium bg-mwblue-600 dark:bg-slate-800 hover:bg-mwblue-500 dark:hover:bg-slate-700 transition">
+          หน้าหลัก
+        </button>
+        <button onclick="navigateTo('scope')" class="px-3 py-1.5 rounded-xl text-sm font-medium bg-mwblue-600 dark:bg-slate-800 hover:bg-mwblue-500 dark:hover:bg-slate-700 transition">
+          เมนูจากครัว
+        </button>
+        <button onclick="navigateTo('vote')" class="px-3 py-1.5 rounded-xl text-sm bg-mwgold-400 hover:bg-mwgold-300 text-mwblue-900 font-bold transition">
+          โหวต &amp; เสนอเมนู
+        </button>
+        <button onclick="toggleTheme()" title="สลับโหมดกลางวัน/กลางคืน" class="w-9 h-9 rounded-xl text-lg flex items-center justify-center bg-mwblue-800 dark:bg-mwgold-400 hover:scale-105 border border-mwgold-400 transition">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-white/30 text-xs">
+          <span id="nav-user-badge" class="px-2.5 py-1 rounded-full bg-mwgold-400/25 text-mwgold-100"></span>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-xl text-sm bg-rose-500 hover:bg-rose-400 text-white font-semibold transition">
+          ออก
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- หน้า 1: เข้าสู่ระบบเฉพาะ @mwit.ac.th -->
+    <section id="view-login" class="max-w-xl mx-auto mt-10">
+      <div class="bg-mwblue-100/90 dark:bg-[#13294b] rounded-3xl shadow-2xl overflow-hidden border-4 border-mwgold-400">
+        <div class="bg-gradient-to-r from-mwblue-800 to-mwblue-600 dark:from-mwblue-900 dark:to-[#1e3a8a] text-white p-8 border-b-4 border-mwgold-400">
+          <h1 class="text-3xl font-bold tracking-tight text-mwgold-300">SmartCanteen</h1>
+          <p class="text-blue-50 text-sm mt-1.5 leading-relaxed">
+            ระบบดูขอบเขตเมนู เสนอ และโหวตอาหารโรงอาหาร เฉพาะอีเมล @mwit.ac.th เท่านั้น
+          </p>
+        </div>
+
+        <div class="p-7 space-y-5">
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-mwblue-900 dark:text-mwgold-200 mb-1.5">
+                อีเมลโรงเรียน (@mwit.ac.th)
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                placeholder="เช่น s6612345@mwit.ac.th"
+                class="w-full px-4 py-3 rounded-xl border-2 border-mwblue-300 dark:border-mwblue-700 bg-white dark:bg-[#0d1f3a] focus:border-mwblue-600 focus:outline-none text-slate-800 dark:text-white"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-xl bg-mwblue-700 hover:bg-mwblue-800 text-mwgold-300 font-bold shadow-lg transition"
+            >
+              เข้าสู่ระบบด้วย @mwit.ac.th
+            </button>
+          </form>
+
+          <div id="login-error" class="hidden text-sm text-rose-700 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200 dark:border-rose-800 rounded-xl px-4 py-2.5"></div>
+
+          <div class="pt-4 border-t border-mwblue-300/70 dark:border-slate-700">
+            <p class="text-xs font-semibold text-mwblue-900/70 dark:text-slate-300 mb-2.5">ปุ่มทดลองล็อกอินด่วน</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="quickLogin('s6612345@mwit.ac.th', 'student')" class="py-2.5 px-3 rounded-xl bg-mwgold-300 hover:bg-mwgold-400 text-mwblue-900 font-bold text-sm border-2 border-mwgold-500 transition">
+                ล็อกอินแบบนักเรียน
+              </button>
+              <button onclick="quickLogin('chef@mwit.ac.th', 'chef')" class="py-2.5 px-3 rounded-xl bg-mwblue-600 hover:bg-mwblue-700 text-white font-semibold text-sm border-2 border-mwblue-800 transition">
+                ล็อกอินแบบพ่อครัวแม่ครัว
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หน้า 2: หน้าเลือกเส้นทางการใช้งาน -->
+    <section id="view-hub" class="hidden space-y-6">
+      <div class="bg-mwblue-800 dark:bg-[#13294b] text-white rounded-3xl p-6 md:p-8 border-4 border-mwgold-400 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-mwgold-400 text-mwblue-900 text-xs font-bold mb-2">
+            ยินดีต้อนรับ
+          </span>
+          <h2 id="hub-greeting" class="text-2xl md:text-3xl font-bold text-white"></h2>
+          <p class="text-mwblue-200 text-sm mt-1">
+            เลือกเมนูที่ต้องการใช้งาน
+          </p>
+        </div>
+        <div class="bg-mwblue-900/80 dark:bg-[#0d1f3a] border-2 border-mwgold-400 rounded-2xl px-5 py-3 text-sm shrink-0">
+          <div class="font-semibold text-mwgold-200">โควตาโหวตของคุณ</div>
+          <div id="hub-quota" class="text-xl font-bold text-mwgold-400">0 / 2 เมนู</div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <button onclick="navigateTo('scope')" class="text-left bg-mwblue-100 dark:bg-[#13294b] hover:bg-mwblue-200 dark:hover:bg-[#18335e] rounded-3xl p-7 border-4 border-mwblue-600 dark:border-mwblue-700 hover:border-mwgold-400 shadow-xl transition group">
+          <div class="w-12 h-12 rounded-2xl bg-mwblue-700 text-mwgold-300 font-bold text-xl flex items-center justify-center mb-4 shadow">
+            1
+          </div>
+          <h3 class="text-xl font-bold text-mwblue-900 dark:text-white group-hover:text-mwblue-700 dark:group-hover:text-mwgold-300">
+            ดูขอบเขตเมนูและเมนูที่พ่อครัวแม่ครัวเสนอ
+          </h3>
+          <p class="text-mwblue-900/75 dark:text-slate-300 text-sm mt-2">
+            ดูรายการเมนูพร้อมรูปภาพจากทางโรงอาหาร
+          </p>
+          <div class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-mwblue-700 dark:text-mwgold-300">
+            เข้าสู่หน้าเมนูจากครัว →
+          </div>
+        </button>
+
+        <button onclick="navigateTo('vote')" class="text-left bg-mwgold-100 dark:bg-[#1a2f52] hover:bg-mwgold-200 dark:hover:bg-[#213b66] rounded-3xl p-7 border-4 border-mwgold-400 shadow-xl transition group">
+          <div class="w-12 h-12 rounded-2xl bg-mwgold-400 text-mwblue-900 font-bold text-xl flex items-center justify-center mb-4 shadow">
+            2
+          </div>
+          <h3 class="text-xl font-bold text-mwblue-900 dark:text-white">
+            โหวตเมนูและเสนอเมนูที่อยากทาน
+          </h3>
+          <p class="text-mwblue-900/80 dark:text-slate-200 text-sm mt-2">
+            กดโหวตเมนูที่อยากทาน (สูงสุด 2 เมนู/คน) และส่งเมนูใหม่ที่อยากเสนอ
+          </p>
+          <div class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-mwblue-800 dark:text-mwgold-300">
+            เข้าสู่หน้าโหวตและเสนอเมนู →
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- หน้า 3A: ขอบเขตเมนูและเมนูที่พ่อครัวแม่ครัวเสนอ -->
+    <section id="view-scope" class="hidden space-y-6">
+      <div class="bg-mwblue-800 dark:bg-[#13294b] text-white rounded-3xl p-6 border-4 border-mwgold-400 shadow-xl">
+        <h2 class="text-2xl font-bold text-mwgold-300">ขอบเขตเมนูและเมนูที่พ่อครัวแม่ครัวเสนอ</h2>
+        <p class="text-sm text-mwblue-100 mt-1">
+          รายการอาหารที่เปิดให้เลือกและโหวตในรอบนี้
+        </p>
+      </div>
+
+      <!-- แผงจัดการสำหรับพ่อครัวแม่ครัว -->
+      <div id="chef-panel" class="hidden bg-mwblue-900 dark:bg-[#0d1f3a] text-white rounded-3xl p-6 border-4 border-mwgold-400 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-mwgold-300">จัดการเมนู (เฉพาะพ่อครัวแม่ครัว)</h3>
+          <span id="chef-total-votes" class="text-sm bg-mwgold-400 text-mwblue-900 font-bold px-3 py-1 rounded-full"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-mwblue-700 text-mwgold-200">
+                <th class="py-2 pr-4">เมนู</th>
+                <th class="py-2 px-3">คะแนนโหวต</th>
+                <th class="py-2 pl-3">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="chef-table-body" class="divide-y divide-mwblue-800"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-3 border-t border-mwblue-700">
+          <h4 class="text-sm font-bold text-mwgold-300 mb-2">เมนูที่นักเรียนเสนอ รอการพิจารณา</h4>
+          <div id="pending-proposals" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- รายการเมนูแบบมีรูปภาพ -->
+      <div id="scope-menu-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- หน้า 3B: โหวตเมนูและเสนอเมนูที่อยากทาน -->
+    <section id="view-vote" class="hidden space-y-6">
+      <div class="bg-mwblue-800 dark:bg-[#13294b] text-white rounded-3xl p-6 border-4 border-mwgold-400 shadow-xl">
+        <h2 class="text-2xl font-bold text-mwgold-300">โหวตเมนูและเสนอเมนูที่อยากทาน</h2>
+        <p class="text-sm text-mwblue-100 mt-1">
+          เลือกโหวตได้สูงสุด <span class="font-bold text-mwgold-300">2 เมนูต่อคน</span>
+        </p>
+      </div>
+
+      <div id="vote-menu-grid" class="grid md:grid-cols-2 gap-5"></div>
+
+      <!-- ฟอร์มเสนอเมนูใหม่ -->
+      <div class="bg-mwblue-100 dark:bg-[#13294b] rounded-3xl p-6 border-4 border-mwgold-400 shadow-xl">
+        <h3 class="text-xl font-bold text-mwblue-900 dark:text-white mb-1">เสนอเมนูที่อยากทาน</h3>
+        <p class="text-sm text-mwblue-900/75 dark:text-slate-300 mb-4">ส่งชื่อเมนูที่อยากให้มีในโรงอาหาร</p>
+        <form onsubmit="submitProposal(event)" class="grid md:grid-cols-3 gap-4">
+          <input id="prop-name" type="text" required placeholder="ชื่อเมนู เช่น ข้าวผัดกุ้ง" class="md:col-span-2 px-4 py-3 rounded-xl border-2 border-mwblue-300 dark:border-mwblue-700 bg-white dark:bg-[#0d1f3a] focus:border-mwblue-600 focus:outline-none dark:text-white" />
+          <button type="submit" class="py-3 px-5 rounded-xl bg-mwgold-400 hover:bg-mwgold-300 text-mwblue-900 font-bold shadow transition">
+            ส่งข้อเสนอเมนู
+          </button>
+        </form>
+        <div id="prop-feedback" class="hidden mt-3 text-sm font-medium text-mwblue-900 bg-mwgold-100 border border-mwgold-400 rounded-xl px-4 py-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ระบบสลับโหมดกลางวัน / กลางคืน (อิโมจิ 🌙 / ☀️)
+    let isDark = false;
+    function toggleTheme() {
+      isDark = !isDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      document.querySelectorAll('.theme-icon').forEach(el => {
+        el.textContent = isDark ? '☀️' : '🌙';
+      });
+    }
+
+    // เปลี่ยนเป็นรูปอาหารจริงได้โดยวางไฟล์รูปในโฟลเดอร์เดียวกับ index.html แล้วแก้ image: 'ชื่อไฟล์.jpg'
+    let menus = [
+      {
+        id: 1,
+        name: 'ข้าวไรซ์เบอร์รี่อกไก่นุ่มซอสเทอริยากิ',
+        image: 'https://placehold.co/600x360/1e40af/facc15?text=Teriyaki+Chicken',
+        votes: 68, available: true
+      },
+      {
+        id: 2,
+        name: 'ต้มจืดเต้าหู้หมูสับตำลึง + ข้าวสวย',
+        image: 'https://placehold.co/600x360/1d4ed8/fde047?text=Tofu+Soup',
+        votes: 54, available: true
+      },
+      {
+        id: 3,
+        name: 'สลัดโรลปูอัดไข่ต้มน้ำสลัดงาญี่ปุ่น',
+        image: 'https://placehold.co/600x360/facc15/0f2354?text=Salad+Roll',
+        votes: 41, available: true
+      },
+      {
+        id: 4,
+        name: 'ปลากะพงนึ่งซีอิ๊วผักรวม + ข้าวกล้อง',
+        image: 'https://placehold.co/600x360/0f2354/fde047?text=Steamed+Fish',
+        votes: 37, available: true
+      }
+    ];
+
+    let proposals = [
+      { id: 101, name: 'แกงจืดวุ้นเส้นสาหร่ายไก่สับ', by: 's6612345@mwit.ac.th' }
+    ];
+
+    let currentUser = null;
+    let userVotes = [];
+
+    function quickLogin(email, role) {
+      document.getElementById('login-email').value = email;
+      completeLogin(email, role);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const errBox = document.getElementById('login-error');
+
+      if (!email.endsWith('@mwit.ac.th')) {
+        errBox.textContent = 'อนุญาตให้เข้าสู่ระบบเฉพาะอีเมล @mwit.ac.th เท่านั้น';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const role = email.startsWith('chef') ? 'chef' : 'student';
+      completeLogin(email, role);
+    }
+
+    function completeLogin(email, role) {
+      currentUser = { email, role };
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-theme-btn').classList.add('hidden');
+      document.getElementById('top-nav').classList.remove('hidden');
+      document.getElementById('nav-user-badge').textContent =
+        role === 'chef' ? `พ่อครัวแม่ครัว (${email})` : email;
+      document.getElementById('hub-greeting').textContent =
+        role === 'chef' ? `สวัสดีครับ/ค่ะ ทีมครัว (${email})` : `สวัสดีครับ/ค่ะ ${email}`;
+      navigateTo('hub');
+    }
+
+    function logout() {
+      currentUser = null;
+      userVotes = [];
+      document.getElementById('top-nav').classList.add('hidden');
+      document.getElementById('login-theme-btn').classList.remove('hidden');
+      navigateTo('login');
+    }
+
+    function navigateTo(view) {
+      ['login', 'hub', 'scope', 'vote'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+      updateQuotaUI();
+      if (view === 'scope') renderScope();
+      if (view === 'vote') renderVote();
+    }
+
+    function updateQuotaUI() {
+      const el = document.getElementById('hub-quota');
+      if (el) el.textContent = `${userVotes.length} / 2 เมนู`;
+    }
+
+    function toggleVote(id) {
+      const menu = menus.find(m => m.id === id);
+      if (!menu || !menu.available) return;
+
+      if (userVotes.includes(id)) {
+        userVotes = userVotes.filter(x => x !== id);
+        menu.votes = Math.max(0, menu.votes - 1);
+      } else {
+        if (userVotes.length >= 2) {
+          alert('โหวตได้สูงสุด 2 เมนูต่อคนครับ');
+          return;
+        }
+        userVotes.push(id);
+        menu.votes += 1;
+      }
+      updateQuotaUI();
+      renderVote();
+    }
+
+    function toggleAvailable(id) {
+      const menu = menus.find(m => m.id === id);
+      if (menu) {
+        menu.available = !menu.available;
+        renderScope();
+      }
+    }
+
+    function approveProposal(id) {
+      const idx = proposals.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const p = proposals[idx];
+      menus.push({
+        id: Date.now(),
+        name: p.name,
+        image: 'https://placehold.co/600x360/1e40af/fde047?text=New+Menu',
+        votes: 1, available: true
+      });
+      proposals.splice(idx, 1);
+      renderScope();
+    }
+
+    function rejectProposal(id) {
+      proposals = proposals.filter(p => p.id !== id);
+      renderScope();
+    }
+
+    function submitProposal(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('prop-name');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      proposals.push({
+        id: Date.now(),
+        name,
+        by: currentUser ? currentUser.email : 'student@mwit.ac.th'
+      });
+
+      nameInput.value = '';
+      const fb = document.getElementById('prop-feedback');
+      fb.textContent = `ส่งข้อเสนอ "${name}" เรียบร้อยแล้ว`;
+      fb.classList.remove('hidden');
+    }
+
+    function renderScope() {
+      const isChef = currentUser && currentUser.role === 'chef';
+      const chefPanel = document.getElementById('chef-panel');
+      chefPanel.classList.toggle('hidden', !isChef);
+
+      if (isChef) {
+        const totalVotes = menus.reduce((sum, m) => sum + m.votes, 0);
+        document.getElementById('chef-total-votes').textContent = `ยอดโหวตรวม ${totalVotes} คะแนน`;
+
+        document.getElementById('chef-table-body').innerHTML = menus.map(m => `
+          <tr>
+            <td class="py-3 pr-4 font-medium">${m.name}</td>
+            <td class="py-3 px-3 text-mwgold-300 font-bold">${m.votes}</td>
+            <td class="py-3 pl-3">
+              <button onclick="toggleAvailable(${m.id})" class="px-3 py-1 rounded-lg text-xs font-bold ${m.available ? 'bg-mwgold-400 text-mwblue-900' : 'bg-slate-600 text-white'}">
+                ${m.available ? 'แสดงเมนู' : 'ซ่อนเมนู'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        const pendingEl = document.getElementById('pending-proposals');
+        pendingEl.innerHTML = proposals.length
+          ? proposals.map(p => `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-mwblue-800/90 rounded-xl px-4 py-2.5 text-sm">
+                <div class="font-semibold">${p.name}</div>
+                <div class="flex gap-2">
+                  <button onclick="approveProposal(${p.id})" class="px-3 py-1 rounded-lg bg-mwgold-400 text-mwblue-900 font-bold text-xs">อนุมัติ</button>
+                  <button onclick="rejectProposal(${p.id})" class="px-3 py-1 rounded-lg bg-slate-600 text-white text-xs">ปฏิเสธ</button>
+                </div>
+              </div>
+            `).join('')
+          : '<p class="text-xs text-mwblue-200">ไม่มีข้อเสนอค้างตรวจสอบ</p>';
+      }
+
+      document.getElementById('scope-menu-grid').innerHTML = menus
+        .filter(m => m.available)
+        .map(m => `
+          <div class="bg-mwblue-100 dark:bg-[#13294b] rounded-2xl overflow-hidden border-2 border-mwblue-600 dark:border-mwblue-700 shadow-lg hover:border-mwgold-400 transition">
+            <img src="${m.image}" alt="${m.name}" class="w-full h-48 object-cover" />
+            <div class="p-4">
+              <h4 class="font-bold text-mwblue-900 dark:text-white text-lg leading-snug">${m.name}</h4>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function renderVote() {
+      const activeMenus = menus.filter(m => m.available);
+      const totalVotes = activeMenus.reduce((sum, m) => sum + m.votes, 0) || 1;
+
+      document.getElementById('vote-menu-grid').innerHTML = activeMenus.map(m => {
+        const voted = userVotes.includes(m.id);
+        const pct = Math.round((m.votes / totalVotes) * 100);
+        return `
+          <div class="bg-mwblue-100 dark:bg-[#13294b] rounded-2xl overflow-hidden border-2 ${voted ? 'border-mwgold-400 ring-2 ring-mwgold-300' : 'border-mwblue-600 dark:border-mwblue-700'} shadow-lg">
+            <img src="${m.image}" alt="${m.name}" class="w-full h-44 object-cover" />
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <h4 class="font-bold text-mwblue-900 dark:text-white text-lg">${m.name}</h4>
+                <button
+                  onclick="toggleVote(${m.id})"
+                  class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 transition ${
+                    voted
+                      ? 'bg-mwgold-400 text-mwblue-900'
+                      : 'bg-mwblue-700 hover:bg-mwblue-800 text-white'
+                  }"
+                >
+                  ${voted ? 'โหวตแล้ว ✓' : '+ โหวต'}
+                </button>
+              </div>
+              <div class="mt-4">
+                <div class="flex justify-between text-xs font-semibold text-mwblue-900 dark:text-mwgold-200 mb-1">
+                  <span>${m.votes} คะแนน</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="w-full h-3 bg-white/80 dark:bg-[#0d1f3a] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-mwblue-700 to-mwgold-400 transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
